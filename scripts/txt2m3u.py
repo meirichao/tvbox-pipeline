@@ -12,7 +12,9 @@ import re
 from datetime import datetime, timedelta, timezone
 
 GENRE = '#genre#'
-PROTOCOLS = ('http://', 'https://', 'rtmp://', 'rtsp://', 'rtp://', 'udp://', 'p3p://')
+PROTOCOLS = ('http://', 'https://', 'rtmp://', 'rtsp://', 'rtp://', 'udp://', 'p3p://', 'rtp2http')
+SKIP_GROUP = ('更新时间',)
+TIME_LIKE = re.compile(r'^\d{4}-\d{1,2}-\d{1,2}')
 
 
 def parse(src):
@@ -31,6 +33,8 @@ def parse(src):
             name, url = line.split(',', 1)
             name, url = name.strip(), url.strip()
             if not url.lower().startswith(PROTOCOLS):
+                continue
+            if any(k in (cur or '') for k in SKIP_GROUP) or TIME_LIKE.match(name):
                 continue
             items.append((cur or '未分组', name, url))
     return groups, items
