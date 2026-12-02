@@ -1,7 +1,9 @@
 {
-  "note": "候选源池。加站直接往 sites 里加 {key,name,api}，脚本每次都会重测，死的自动被剔除。全部是标准苹果CMS v10 的 /api.php/provide/vod。",
+  "note": "候选源池。加站直接往 sites 里加 {key,name,api}，脚本每次都会重测，死的自动被剔除。excludeKeys = 你自己网络实测连不上、要求永远不要出现的站（按 key）；adultWords = 命中名字或分类就整站剔除的词。",
   "searchKeyword": "流浪地球",
   "mirrorPrefix": "https://ghproxy.net/",
+  "excludeKeys": ["bfzy", "lzi", "subo", "dyttzy", "uku"],
+  "adultWords": ["无码", "有码", "麻豆", "蜜桃", "水果派", "91制片", "主播视讯", "成人", "自拍", "偷拍", "三级片", "情色", "写真", "里番", "福利视频", "国产专区", "中文字幕", "精东", "swag"],
   "sites": [
     { "key": "ffzy",    "name": "非凡资源",     "api": "https://api.ffzyapi.com/api.php/provide/vod" },
     { "key": "wujin",   "name": "无尽资源",     "api": "https://api.wujinapi.com/api.php/provide/vod" },
