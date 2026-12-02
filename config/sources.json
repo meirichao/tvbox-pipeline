@@ -31,5 +31,14 @@
       "name": "tvbox-desktop 官方示例清单",
       "url": "https://raw.githubusercontent.com/hgtuj5688/tvbox-desktop/main/samples/public-sources.json"
     }
+  ],
+  "repoLists": [
+    { "repo": "qist/tvbox", "name": "qist 多仓合集" },
+    { "repo": "gaotianliuyun/gao", "name": "gao 配置合集" },
+    { "repo": "xiongjian83/TvBox", "name": "xiongjian83 合集" },
+    { "repo": "hd9211/Tvbox1", "name": "hd9211 合集" },
+    { "repo": "cluntop/tvbox", "name": "cluntop 合集" },
+    { "repo": "noimank/tvbox", "name": "noimank 合集" },
+    { "repo": "Dong-learn9/TVBox-zyjk", "name": "Dong-learn9 合集" }
   ]
 }
