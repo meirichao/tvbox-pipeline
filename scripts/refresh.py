@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-TVBox 订阅源自动测活 + 生成订阅文件
-- 读 config/sources.json 里的候选站（可选远端清单，自动套镜像前缀）
-- 逐个测：列表(ac=list) / 详情(ac=detail&ids=) / 搜索(wd=)
-- 排序后取前 N 个存活站，输出两份订阅：
-    tvbox.json         -> TVBox / FongMi 等标准格式
-    tvbox-desktop.json -> TVBox Desktop 专有的 tvbox-desktop/1 格式
-- 同时写 report.md 记录本次测活明细
-用法：python scripts/refresh.py [--top 8] [--timeout 12] [--keyword 流浪地球]
+TVBox 订阅源自动抓取 + 测活 + 生成订阅文件
+
+三件事：
+1) 抓：config/sources.json 里的固定候选 + remoteLists 清单 + repoLists（GitHub 仓库里的配置合集，
+   会自动展开多仓 urls），只收「type=3 标准苹果CMS、且不带 ext/spider」的干净站点；
+2) 测：列表 ac=list / 详情 ac=detail&ids= / 搜索 wd= 三道实测；
+3) 发：输出 tvbox.json（TVBox/FongMi 标准格式）、tvbox-desktop.json（TVBox Desktop 格式）、report.md。
+
+用法：python scripts/refresh.py [--top 8] [--timeout 12] [--keyword 流浪地球] [--max-candidates 80]
+环境变量 GITHUB_TOKEN（可选）：拉 GitHub API 时带上，避免匿名限流。
 """
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.parse
@@ -26,19 +29,110 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 ROOT = Path(__file__).resolve().parent.parent
 CFG = ROOT / "config" / "sources.json"
 CST = timezone(timedelta(hours=8))
+TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+
+# 首页「更新推荐」只用第一个站点（FongMi 把它当 home site），
+# 所以让国内网络下更稳的站排前面；其余仍按测活质量排。
+DEFAULT_PRIORITY = ("wujin", "ffzy", "guangsu", "jyzy", "bdzy")
 
 
 def log(msg):
     print(msg, flush=True)
 
 
-def get_json(url, timeout):
-    req = urllib.request.Request(
-        url, headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"})
+def fetch_bytes(url, timeout, headers=None):
+    h = {"User-Agent": UA, "Accept": "application/json, text/plain, */*"}
+    if headers:
+        h.update(headers)
+    # URL 里带中文/特殊字符时先转义，否则 urllib 会抛 UnicodeEncodeError
+    url = urllib.parse.quote(url, safe=":/?&=%#[]@!$'()*+,;~")
+    req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        body = resp.read()
-    text = body.decode("utf-8", "replace").strip()
-    return json.loads(text)
+        return resp.read()
+
+
+def get_json(url, timeout, headers=None):
+    return json.loads(fetch_bytes(url, timeout, headers).decode("utf-8", "replace").strip())
+
+
+def gh_headers():
+    h = {"Accept": "application/vnd.github+json"}
+    if TOKEN:
+        h["Authorization"] = f"Bearer {TOKEN}"
+    return h
+
+
+def norm_key(api):
+    p = urllib.parse.urlsplit(api)
+    return (p.netloc + p.path).lower().rstrip("/")
+
+
+def clean_site(s):
+    """只留下安全、可直接用的标准苹果CMS 站"""
+    if not isinstance(s, dict):
+        return None
+    api = (s.get("api") or "").strip()
+    if not api.startswith("http"):
+        return None
+    if s.get("ext"):
+        return None            # 带 ext 的可能是 JS 解析器，直接跳过
+    if s.get("type") not in (3, "3", "cms", None):
+        return None
+    name = (s.get("name") or "").strip()
+    key = (s.get("key") or "").strip()
+    if not name:
+        return None
+    return {"key": key, "name": name, "api": api}
+
+
+def harvest_config(cfg_url, mirror, out, seen_cfg, depth=1, timeout=20):
+    """抓一份配置（TVBox 标准 JSON），支持多仓 urls 展开一层"""
+    if cfg_url in seen_cfg or depth < 0:
+        return
+    seen_cfg.add(cfg_url)
+    try:
+        data = get_json(cfg_url, timeout)
+    except Exception as e:
+        log(f"[WARN] 配置抓取失败 {cfg_url}: {type(e).__name__}")
+        return
+    for s in data.get("sites", []) or []:
+        c = clean_site(s)
+        if c:
+            out.append(c)
+    for u in data.get("urls", []) or []:
+        u = (u.get("url") if isinstance(u, dict) else u) or ""
+        if not u.startswith("http"):
+            continue
+        if "raw.githubusercontent.com" in u and mirror:
+            u = mirror + u
+        harvest_config(u, mirror, out, seen_cfg, depth - 1, timeout)
+
+
+def harvest_repo(repo, mirror, out, seen_cfg, max_files=10, timeout=20):
+    """列仓库根目录的 json 配置，逐个抓取"""
+    api = f"https://api.github.com/repos/{repo}/contents"
+    try:
+        items = get_json(api, timeout, gh_headers())
+    except Exception as e:
+        log(f"[WARN] 仓库列表失败 {repo}: {type(e).__name__}")
+        return 0
+    if not isinstance(items, list):
+        return 0
+    files = [i for i in items if i.get("type") == "file"
+             and (i.get("name") or "").lower().endswith(".json")
+             and (i.get("size") or 0) < 2 * 1024 * 1024]
+    files.sort(key=lambda i: i.get("size") or 0, reverse=True)  # 大文件通常内容更全
+    cnt = 0
+    for f in files[:max_files]:
+        u = f.get("download_url") or ""
+        if not u:
+            continue
+        if mirror:
+            u = mirror + u
+        harvest_config(u, mirror, out, seen_cfg, 1, timeout)
+        cnt += 1
+    log(f"[INFO] 仓库 {repo} 抓了 {cnt} 份配置")
+    return cnt
 
 
 def build(api, **params):
@@ -47,7 +141,6 @@ def build(api, **params):
 
 
 def probe(site, keyword, timeout):
-    """返回单个站的测活结果"""
     api = site["api"]
     res = {"key": site.get("key", ""), "name": site.get("name", ""), "api": api,
            "alive": False, "total": 0, "detail": False, "search": False,
@@ -64,60 +157,31 @@ def probe(site, keyword, timeout):
             res["note"] = f"code={data.get('code')} n={len(lst)}"
             return res
     except Exception as e:
-        res["note"] = f"list-fail: {type(e).__name__}: {e}"
+        res["note"] = f"list-fail:{type(e).__name__}"
         return res
 
-    # 详情：拿第一条的播放地址
     try:
         vid = lst[0].get("vod_id")
         d = get_json(build(api, ac="detail", ids=vid), timeout)
         dl = d.get("list") or []
         if d.get("code") == 1 and dl and (dl[0].get("vod_play_url") or "").strip():
             res["detail"] = True
-    except Exception as e:
-        res["note"] += f"detail-fail:{type(e).__name__};"
-    # 搜索：403 限流很常见，不淘汰只加分
+    except Exception:
+        res["note"] += "detail-fail;"
     try:
         s = get_json(build(api, ac="list", pg=1, wd=keyword), timeout)
         if s.get("code") == 1 and (s.get("list") or []):
             res["search"] = True
         else:
             res["note"] += "search-empty;"
-    except Exception as e:
-        res["note"] += f"search-fail:{type(e).__name__};"
+    except Exception:
+        res["note"] += "search-fail;"
     return res
 
 
-def load_candidates(mirror):
-    cfg = json.loads(CFG.read_text("utf-8"))
-    pool = list(cfg.get("sites", []))
-    for remote in cfg.get("remoteLists", []):
-        url = remote["url"]
-        if not url.startswith("http"):
-            continue
-        if url.startswith("https://raw.githubusercontent.com") and mirror:
-            url = mirror + url
-        try:
-            data = get_json(url, 20)
-            for s in data.get("sites", []):
-                if s.get("api"):
-                    pool.append({"key": s.get("key") or "", "name": s.get("name") or "", "api": s["api"]})
-            log(f"[INFO] 远端清单 {remote.get('name', url)} 取到 {len(data.get('sites', []))} 个")
-        except Exception as e:
-            log(f"[WARN] 远端清单失败 {remote.get('name', url)}: {e}")
-    # 按 host+path 去重
-    seen, dedup = set(), []
-    for s in pool:
-        key = urllib.parse.urlsplit(s["api"]).netloc + urllib.parse.urlsplit(s["api"]).path
-        if key in seen:
-            continue
-        seen.add(key)
-        dedup.append(s)
-    return cfg, dedup
-
-
 def rank(r):
-    return (not r["alive"], not r["detail"], not r["search"], -r["total"], r["ms"] if r["ms"] >= 0 else 1 << 30)
+    return (not r["alive"], not r["detail"], not r["search"], -r["total"],
+            r["ms"] if r["ms"] >= 0 else 1 << 30)
 
 
 def main():
@@ -125,65 +189,115 @@ def main():
     ap.add_argument("--top", type=int, default=8)
     ap.add_argument("--timeout", type=int, default=12)
     ap.add_argument("--keyword", default="")
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--max-candidates", type=int, default=80)
     args = ap.parse_args()
 
-    cfg, candidates = load_candidates(cfg_mirror)
+    cfg = json.loads(CFG.read_text("utf-8"))
+    mirror = cfg.get("mirrorPrefix") or "https://ghproxy.net/"
     keyword = args.keyword or cfg.get("searchKeyword") or "流浪地球"
-    log(f"[INFO] 候选 {len(candidates)} 个，超时 {args.timeout}s，关键词「{keyword}」")
 
+    pool, seen_cfg, seen_key = [], set(), set()
+
+    def push(items, src):
+        added = 0
+        for s in items:
+            k = norm_key(s["api"])
+            if k in seen_key:
+                continue
+            seen_key.add(k)
+            s["src"] = src
+            pool.append(s)
+            added += 1
+        return added
+
+    log(f"[INFO] 固定候选 {len(cfg.get('sites', []))} 个")
+    push([clean_site(s) for s in cfg.get("sites", []) if clean_site(s)], "固定池")
+
+    for rl in cfg.get("remoteLists", []):
+        u = rl.get("url", "")
+        if not u.startswith("http"):
+            continue
+        if "raw.githubusercontent.com" in u:
+            u = mirror + u
+        tmp = []
+        harvest_config(u, mirror, tmp, seen_cfg)
+        log(f"[INFO] 清单「{rl.get('name', u)}」取到 {len(tmp)} 个")
+        push(tmp, rl.get("name", "远端清单"))
+
+    for repo in cfg.get("repoLists", []):
+        r = repo.get("repo") if isinstance(repo, dict) else repo
+        if not r:
+            continue
+        tmp = []
+        harvest_repo(r, mirror, tmp, seen_cfg, timeout=25)
+        log(f"[INFO] 仓库「{r}」取到 {len(tmp)} 个")
+        push(tmp, f"仓库 {r}")
+
+    total_harvest = len(pool)
+    if total_harvest > args.max_candidates:
+        log(f"[WARN] 候选 {total_harvest} 个，截到 {args.max_candidates} 个先测")
+        pool = pool[:args.max_candidates]
+
+    log(f"[INFO] 待测候选 {len(pool)} 个，超时 {args.timeout}s，关键词「{keyword}」")
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        results = list(ex.map(lambda s: probe(s, keyword, args.timeout), candidates))
+        results = list(ex.map(lambda s: probe(s, keyword, args.timeout), pool))
 
     for r in sorted(results, key=rank):
         flag = "OK " if r["alive"] else "ERR"
-        log(f"[{flag}] {r['name']:<12} {r['key']:<10} total={r['total']:<8} "
+        log(f"[{flag}] {r['name'][:14]:<14} {r['key'][:12]:<12} total={r['total']:<8} "
             f"detail={r['detail']} search={r['search']} {r['ms']}ms {r['note']}")
 
     alive = [r for r in sorted(results, key=rank) if r["alive"]]
+    prio = tuple(cfg.get("priority") or DEFAULT_PRIORITY)
+
+    def order(r):
+        idx = prio.index(r["key"]) if r["key"] in prio else len(prio)
+        return (idx, rank(r))
+
+    alive.sort(key=order)
     keep = alive[:args.top]
-    log(f"[INFO] 存活 {len(alive)} / 候选 {len(results)}，入选 {len(keep)}")
+    log(f"[INFO] 存活 {len(alive)} / 待测 {len(results)}，入选 {len(keep)}")
     if not keep:
-        log("[ERR ] 全军覆没，保留上次结果，不写文件")
+        log("[ERR ] 全军覆没，本轮不写文件（保留上次结果）")
         return 1
 
     now = datetime.now(CST)
     stamp = now.strftime("%Y-%m-%d %H:%M (CST)")
-    note = (f"{stamp} 自动测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；"
-            f"搜索只加分不淘汰（大量站对脚本请求 403 限流）。")
+    note = (f"{stamp} 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；"
+            f"搜索只加分不淘汰。抓取源：固定池 {len(cfg.get('sites', []))} 个、"
+            f"清单 {len(cfg.get('remoteLists', []))} 份、仓库 {len(cfg.get('repoLists', []))} 个，"
+            f"去重后 {total_harvest} 个候选。")
 
-    # 标准格式（TVBox / FongMi / 影视仓）
     std = {
         "name": "自动测活源",
         "note": note,
-        "sites": [{"key": r["key"], "name": r["name"], "type": 3,
-                   "api": r["api"], "searchable": 1 if r["search"] else 0, "ext": ""}
-                  for r in keep],
+        "sites": [{"key": r["key"] or norm_key(r["api"]).split("/")[-2] or "cms",
+                   "name": r["name"], "type": 1, "api": r["api"],
+                   "searchable": 1 if r["search"] else 0, "ext": ""} for r in keep],
         "lives": [{"name": "公开直播源·IPv4（txt）", "type": 0,
                    "url": "https://live.zbds.top/tv/iptv4.txt"}],
         "parses": [],
     }
     (ROOT / "tvbox.json").write_text(json.dumps(std, ensure_ascii=False, indent=2), "utf-8")
 
-    # TVBox Desktop 专有格式
-    sections = []
-    for i, r in enumerate(keep[:5]):
-        sections.append({"title": f"推荐 · {r['name']}", "site": r["key"]})
+    sections = [{"title": f"推荐 · {r['name']}", "site": std["sites"][i]["key"]}
+                for i, r in enumerate(keep[:5])]
     desk = {
         "format": "tvbox-desktop/1",
         "name": "自动测活源（周更）",
         "note": note,
-        "sites": [{"key": r["key"], "name": r["name"], "type": "cms",
-                   "api": r["api"], "searchable": 1 if r["search"] else 0} for r in keep],
+        "sites": [{"key": std["sites"][i]["key"], "name": r["name"], "type": "cms",
+                   "api": r["api"], "searchable": 1 if r["search"] else 0}
+                  for i, r in enumerate(keep)],
         "lives": [{"name": "公开直播源·IPv4（txt）", "type": 0,
                    "url": "https://live.zbds.top/tv/iptv4.txt"}],
         "tvboxDesktop": {"home": {"sections": sections}},
     }
     (ROOT / "tvbox-desktop.json").write_text(json.dumps(desk, ensure_ascii=False, indent=2), "utf-8")
 
-    # 报告
     lines = [f"# TVBox 源测活报告 {stamp}", "",
-             f"候选 {len(results)} ｜ 存活 {len(alive)} ｜ 入选 {len(keep)} ｜ 关键词 {keyword}", "",
+             f"抓取候选 {total_harvest} ｜ 待测 {len(results)} ｜ 存活 {len(alive)} ｜ 入选 {len(keep)} ｜ 关键词 {keyword}", "",
              "| 站点 | key | 状态 | 总数 | 详情 | 搜索 | 延迟 | 备注 |",
              "|---|---|---|---|---|---|---|---|"]
     for r in sorted(results, key=rank):
@@ -196,10 +310,4 @@ def main():
 
 
 if __name__ == "__main__":
-    cfg_mirror = "https://ghproxy.net/"
-    if CFG.exists():
-        try:
-            cfg_mirror = json.loads(CFG.read_text("utf-8")).get("mirrorPrefix") or cfg_mirror
-        except Exception:
-            pass
     sys.exit(main())
