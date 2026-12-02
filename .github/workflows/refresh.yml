@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,7 +27,9 @@ jobs:
           python-version: '3.12'
 
       - name: Test sources and regenerate subscriptions
-        run: python scripts/refresh.py --top 8 --timeout 12
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/refresh.py --top 12 --timeout 10
 
       - name: Commit if changed
         run: |
