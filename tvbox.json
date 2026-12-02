@@ -1,6 +1,6 @@
 {
   "name": "自动测活源",
-  "note": "2026-12-02 10:01 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 0 个，去重后 22 个候选。",
+  "note": "2026-12-02 10:49 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 0 个，去重后 24 个候选。",
   "sites": [
     {
       "key": "wujin",
@@ -8,7 +8,21 @@
       "type": 1,
       "api": "https://api.wujinapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "综艺",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "香港剧",
+        "台湾剧",
+        "美国剧"
+      ]
     },
     {
       "key": "ffzy",
@@ -16,7 +30,21 @@
       "type": 1,
       "api": "https://api.ffzyapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "动漫片",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "香港剧",
+        "韩国剧",
+        "欧美剧"
+      ]
     },
     {
       "key": "guangsu",
@@ -24,7 +52,21 @@
       "type": 1,
       "api": "https://api.guangsuapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "电影",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "剧情片",
+        "恐怖片",
+        "战争片",
+        "大陆剧",
+        "欧美剧",
+        "港澳剧",
+        "韩剧"
+      ]
     },
     {
       "key": "jyzy",
@@ -32,7 +74,21 @@
       "type": 1,
       "api": "https://jyzyapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "电影",
+        "欧美剧",
+        "香港剧",
+        "韩剧",
+        "日剧",
+        "马泰剧",
+        "伦理片",
+        "动作片",
+        "爱情片",
+        "喜剧片",
+        "科幻片",
+        "恐怖片"
+      ]
     },
     {
       "key": "bdzy",
@@ -40,31 +96,109 @@
       "type": 1,
       "api": "https://api.apibdzy.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "大陆剧",
+        "欧美剧",
+        "韩剧",
+        "日剧",
+        "港澳剧"
+      ]
     },
     {
-      "key": "bfzy",
-      "name": "暴风资源",
+      "key": "zuid",
+      "name": "最大资源",
       "type": 1,
-      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "api": "https://api.zuidapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "欧美剧",
+        "韩剧",
+        "日剧",
+        "港剧"
+      ]
     },
     {
-      "key": "lzi",
-      "name": "量子资源",
+      "key": "dyttzy",
+      "name": "电影天堂资源",
       "type": 1,
-      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "连续剧",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "香港剧",
+        "韩国剧",
+        "欧美剧"
+      ]
     },
     {
-      "key": "subo",
-      "name": "素博资源",
+      "key": "zy360",
+      "name": "360资源",
       "type": 1,
-      "api": "https://subocaiji.com/api.php/provide/vod",
+      "api": "https://360zy.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
+      "ext": "",
+      "categories": [
+        "伦理片",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "香港剧",
+        "韩国剧",
+        "欧美剧"
+      ]
+    },
+    {
+      "key": "uku",
+      "name": "U酷资源",
+      "type": 1,
+      "api": "https://api.ukuapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": "",
+      "categories": [
+        "电视剧",
+        "综艺",
+        "动漫",
+        "动作片",
+        "喜剧片",
+        "爱情片",
+        "科幻片",
+        "恐怖片",
+        "剧情片",
+        "战争片",
+        "国产剧",
+        "港澳剧"
+      ]
     }
   ],
   "lives": [

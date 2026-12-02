@@ -1,7 +1,7 @@
 {
   "format": "tvbox-desktop/1",
   "name": "自动测活源（周更）",
-  "note": "2026-12-02 10:01 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 0 个，去重后 22 个候选。",
+  "note": "2026-12-02 10:49 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 0 个，去重后 24 个候选。",
   "sites": [
     {
       "key": "wujin",
@@ -39,24 +39,31 @@
       "searchable": 1
     },
     {
-      "key": "bfzy",
-      "name": "暴风资源",
+      "key": "zuid",
+      "name": "最大资源",
       "type": "cms",
-      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "api": "https://api.zuidapi.com/api.php/provide/vod",
       "searchable": 1
     },
     {
-      "key": "lzi",
-      "name": "量子资源",
+      "key": "dyttzy",
+      "name": "电影天堂资源",
       "type": "cms",
-      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
       "searchable": 1
     },
     {
-      "key": "subo",
-      "name": "素博资源",
+      "key": "zy360",
+      "name": "360资源",
       "type": "cms",
-      "api": "https://subocaiji.com/api.php/provide/vod",
+      "api": "https://360zy.com/api.php/provide/vod",
+      "searchable": 1
+    },
+    {
+      "key": "uku",
+      "name": "U酷资源",
+      "type": "cms",
+      "api": "https://api.ukuapi.com/api.php/provide/vod",
       "searchable": 1
     }
   ],
