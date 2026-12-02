@@ -1,0 +1,35 @@
+{
+  "note": "候选源池。加站直接往 sites 里加 {key,name,api}，脚本每次都会重测，死的自动被剔除。全部是标准苹果CMS v10 的 /api.php/provide/vod。",
+  "searchKeyword": "流浪地球",
+  "mirrorPrefix": "https://ghproxy.net/",
+  "sites": [
+    { "key": "ffzy",    "name": "非凡资源",     "api": "https://api.ffzyapi.com/api.php/provide/vod" },
+    { "key": "wujin",   "name": "无尽资源",     "api": "https://api.wujinapi.com/api.php/provide/vod" },
+    { "key": "bdzy",    "name": "百度云资源",   "api": "https://api.apibdzy.com/api.php/provide/vod" },
+    { "key": "guangsu", "name": "光速资源",     "api": "https://api.guangsuapi.com/api.php/provide/vod" },
+    { "key": "jyzy",    "name": "金鹰资源",     "api": "https://jyzyapi.com/api.php/provide/vod" },
+    { "key": "uku",     "name": "U酷资源",      "api": "https://api.ukuapi.com/api.php/provide/vod" },
+    { "key": "hsy",     "name": "海棠资源",     "api": "https://api.hsyzy.cn/api.php/provide/vod" },
+    { "key": "wwzy",    "name": "旺旺资源",     "api": "https://api.wwzy.tv/api.php/provide/vod" },
+    { "key": "lzi",     "name": "量子资源",     "api": "https://cj.lziapi.com/api.php/provide/vod" },
+    { "key": "dyttzy",  "name": "电影天堂资源", "api": "https://caiji.dyttzyapi.com/api.php/provide/vod" },
+    { "key": "subo",    "name": "素博资源",     "api": "https://subocaiji.com/api.php/provide/vod" },
+    { "key": "bfzy",    "name": "暴风资源",     "api": "https://bfzyapi.com/api.php/provide/vod" },
+    { "key": "tiankong","name": "天空资源",     "api": "https://api.tiankongapi.com/api.php/provide/vod" },
+    { "key": "kczy",    "name": "快车资源",     "api": "https://caiji.kczyapi.com/api.php/provide/vod" },
+    { "key": "wlzy",    "name": "卧龙资源",     "api": "https://cj.wlzy.tv/api.php/provide/vod" },
+    { "key": "yzzy",    "name": "优质资源",     "api": "https://api.yzzyapi.com/api.php/provide/vod" },
+    { "key": "1080zyk", "name": "1080资源",     "api": "https://api.1080zyk.com/api.php/provide/vod" },
+    { "key": "hongniu", "name": "红牛资源",     "api": "https://api.hongniuzy2.com/api.php/provide/vod" },
+    { "key": "mdzy",    "name": "魔都资源",     "api": "https://api.mdzyapi.com/api.php/provide/vod" },
+    { "key": "jisu",    "name": "极速资源",     "api": "https://api.jisuzyapi.com/api.php/provide/vod" },
+    { "key": "fqzy",    "name": "番茄资源",     "api": "http://api.fqzy.cc/api.php/provide/vod" },
+    { "key": "qilin",   "name": "麒麟资源",     "api": "https://www.qilinzyz.com/api.php/provide/vod" }
+  ],
+  "remoteLists": [
+    {
+      "name": "tvbox-desktop 官方示例清单",
+      "url": "https://raw.githubusercontent.com/hgtuj5688/tvbox-desktop/main/samples/public-sources.json"
+    }
+  ]
+}
