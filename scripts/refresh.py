@@ -4,8 +4,8 @@
 TVBox 订阅源自动抓取 + 测活 + 生成订阅文件
 
 三件事：
-1) 抓：config/sources.json 里的固定候选 + remoteLists 清单 + repoLists（GitHub 仓库里的配置合集，
-   会自动展开多仓 urls），只收「纯 HTTP 苹果CMS、且不带 ext/spider」的干净站点；
+1) 抓：config/sources.json 里的固定候选 + remoteLists 清单 + repoLists（GitHub 仓库里的配置合集），
+   只收「纯 HTTP 苹果CMS、且不带 ext/spider」的干净站点；
 2) 测：列表 ac=list / 详情 ac=detail&ids= / 搜索 wd= 三道实测；
 3) 发：输出 tvbox.json（TVBox/FongMi 标准格式）、tvbox-desktop.json（TVBox Desktop 格式）、report.md。
 
@@ -44,12 +44,14 @@ EXTRA_SITES = (
     {"key": "zy360", "name": "360资源", "api": "https://360zy.com/api.php/provide/vod"},
 )
 
-# 本机网络实测连不上、留着只会让人以为源坏了；换网络后从这里删掉即可
-EXCLUDE_KEYS = ("bfzy", "lzi", "subo")
+# 下面两个清单的默认值；实际以 config/sources.json 里的 excludeKeys / adultWords 为准
+# 本机网络实测连不上、留着只会让人以为源坏了；换网络后从 config 里删掉即可
+EXCLUDE_KEYS = ("bfzy", "lzi", "subo", "dyttzy", "uku")
 
 # 名字或分类命中这些词的站点属于成人内容，不进家庭订阅
 ADULT_WORDS = ("无码", "有码", "麻豆", "蜜桃", "水果派", "91制片", "主播视讯",
-               "成人", "自拍", "偷拍", "三级片", "情色", "写真", "里番", "福利视频")
+               "成人", "自拍", "偷拍", "三级片", "情色", "写真", "里番", "福利视频",
+               "国产专区", "中文字幕", "精东", "swag")
 
 
 def norm_name(n):
@@ -60,9 +62,10 @@ def norm_name(n):
     return re.sub(r"[\W_]+", "", n).lower()
 
 
-def is_adult(r):
+def is_adult(r, words=None):
+    words = words or ADULT_WORDS
     text = (r.get("name") or "") + "|" + "|".join(r.get("categories") or [])
-    return any(w in text for w in ADULT_WORDS)
+    return any(w in text for w in words)
 
 
 def log(msg):
@@ -265,6 +268,9 @@ def main():
     cfg = json.loads(CFG.read_text("utf-8"))
     mirror = cfg.get("mirrorPrefix") or "https://ghproxy.net/"
     keyword = args.keyword or cfg.get("searchKeyword") or "流浪地球"
+    # 排除/成人词库都放在 config 里，改名单不用动代码
+    excl = tuple(cfg.get("excludeKeys") or EXCLUDE_KEYS)
+    adult_words = tuple(cfg.get("adultWords") or ADULT_WORDS)
 
     pool, seen_cfg, seen_key = [], set(), set()
 
@@ -325,10 +331,10 @@ def main():
         return (idx, rank(r))
 
     alive.sort(key=order)
-    dropped = [r["key"] for r in alive if r["key"] in EXCLUDE_KEYS]
+    dropped = [r["key"] for r in alive if r["key"] in excl]
     if dropped:
         log(f"[INFO] 按排除名单跳过 {len(dropped)} 个：{'、'.join(dropped)}")
-    alive = [r for r in alive if r["key"] not in EXCLUDE_KEYS]
+    alive = [r for r in alive if r["key"] not in excl]
 
     keep, adult, dup = [], [], []
     seen_name = set()
@@ -336,7 +342,7 @@ def main():
         if len(keep) >= args.top:
             break
         r["categories"] = usable_categories(r, min(args.timeout, 8))
-        if is_adult(r):
+        if is_adult(r, adult_words):
             adult.append(r["name"])
             log(f"[INFO] 跳过成人向站点 {r['name']}")
             continue
@@ -360,7 +366,7 @@ def main():
             f"搜索只加分不淘汰。抓取源：固定池 {len(cfg.get('sites', []))} 个、"
             f"清单 {len(cfg.get('remoteLists', []))} 份、仓库 {len(cfg.get('repoLists', []))} 个，"
             f"去重后 {total_harvest} 个候选。"
-            + (f"已按排除名单跳过本机连不上的 {len(dropped)} 个：{'、'.join(dropped)}。" if dropped else ""))
+            + (f"已按排除名单跳过 {len(dropped)} 个：{'、'.join(dropped)}。" if dropped else ""))
 
     std = {
         "name": "自动测活源",
