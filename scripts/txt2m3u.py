@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 GENRE = '#genre#'
 PROTOCOLS = ('http://', 'https://', 'rtmp://', 'rtsp://', 'rtp://', 'udp://', 'p3p://', 'rtp2http')
 SKIP_GROUP = ('更新时间',)
+SKIP_HOST = ('kwimgs.com', 'douyin.com')
 TIME_LIKE = re.compile(r'^\d{4}-\d{1,2}-\d{1,2}')
 
 
@@ -34,6 +35,10 @@ def parse(src):
             name, url = name.strip(), url.strip()
             if not url.lower().startswith(PROTOCOLS):
                 continue
+            if any(h in url for h in SKIP_HOST):
+                continue
+            if url.lower().endswith('.mp4'):
+                continue
             if any(k in (cur or '') for k in SKIP_GROUP) or TIME_LIKE.match(name):
                 continue
             items.append((cur or '未分组', name, url))
@@ -53,11 +58,6 @@ def main():
     groups, items = parse(a.src)
     os.makedirs(a.out_dir, exist_ok=True)
 
-    with open(a.src, encoding='utf-8-sig', errors='replace') as f:
-        raw_text = f.read().strip()
-    with open(os.path.join(a.out_dir, 'result.txt'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(raw_text + '\n')
-
     lines = ['#EXTM3U']
     for group, name, url in items:
         lines.append(
@@ -67,10 +67,19 @@ def main():
     with open(os.path.join(a.out_dir, 'result.m3u'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines) + '\n')
 
+    txt_lines, last_group = [], None
+    for group, name, url in items:
+        if group != last_group:
+            txt_lines.append('%s,#genre#' % group)
+            last_group = group
+        txt_lines.append('%s,%s' % (name, url))
+    with open(os.path.join(a.out_dir, 'result.txt'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(txt_lines) + '\n')
+
     tz = timezone(timedelta(hours=8))
     status = {
         'updated_at': datetime.now(tz).strftime('%Y-%m-%d %H:%M:%S'),
-        'groups': len(groups),
+        'groups': len({g for g, _, _ in items}),
         'channels': len({n for _, n, _ in items}),
         'urls': len(items),
     }
