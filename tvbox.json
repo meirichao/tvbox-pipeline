@@ -1,6 +1,6 @@
 {
   "name": "自动测活源",
-  "note": "2026-12-02 11:46 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 7 个，去重后 197 个候选。已按排除名单跳过 5 个：bfzy、lzi、subo、dyttzy、uku。",
+  "note": "2026-12-02 19:14 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 7 个，去重后 197 个候选。已按排除名单跳过 5 个：bfzy、lzi、subo、dyttzy、uku。",
   "sites": [
     {
       "key": "wujin",
@@ -268,6 +268,11 @@
     }
   ],
   "lives": [
+    {
+      "name": "中文直播源·每日更新（m3u）",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/meirichao/tvbox-pipeline/main/live/result.m3u"
+    },
     {
       "name": "公开直播源·IPv4（txt）",
       "type": 0,
