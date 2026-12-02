@@ -1,0 +1,42 @@
+name: refresh-tvbox-sources
+
+on:
+  schedule:
+    # UTC 02:30 = 北京时间 10:30，每周一
+    - cron: '30 2 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-tvbox-sources
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test sources and regenerate subscriptions
+        run: python scripts/refresh.py --top 8 --timeout 12
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tvbox.json tvbox-desktop.json report.md
+          if git diff --cached --quiet; then
+            echo "本次结果与上次一致，无需提交"
+          else
+            git commit -m "chore: refresh tvbox sources $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
