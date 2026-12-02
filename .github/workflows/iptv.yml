@@ -27,12 +27,16 @@ jobs:
       - name: 拉取上游引擎
         run: git clone --depth 1 https://github.com/Guovin/iptv-api.git _upstream
 
-      - name: 调整画质偏好
+      - name: 注入订阅源与画质偏好
         run: |
           cd _upstream
+          cp ../config/live-sources.txt config/subscribe.txt
           sed -i 's/^sort_by = .*/sort_by = resolution,speed/' config/config.ini
           sed -i 's/^open_supply = .*/open_supply = True/' config/config.ini
-          grep -E '^(sort_by|open_supply)' config/config.ini
+          sed -i 's/^output_urls_limit = .*/output_urls_limit = 5/' config/config.ini
+          echo '--- subscribe ---'
+          cat config/subscribe.txt
+          grep -E '^(sort_by|open_supply|output_urls_limit)' config/config.ini
 
       - name: 安装 Python 3.14
         uses: actions/setup-python@v6
