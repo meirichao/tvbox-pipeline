@@ -35,6 +35,15 @@ TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 # 所以让国内网络下更稳的站排前面；其余仍按测活质量排。
 DEFAULT_PRIORITY = ("wujin", "ffzy", "guangsu", "jyzy", "bdzy")
 
+# 固定池之外补几个站点，凑够 TOP 数量用；测活不通过会被自动丢弃
+EXTRA_SITES = (
+    {"key": "zuid", "name": "最大资源", "api": "https://api.zuidapi.com/api.php/provide/vod"},
+    {"key": "zy360", "name": "360资源", "api": "https://360zy.com/api.php/provide/vod"},
+)
+
+# 本机网络实测连不上、留着只会让人以为源坏了；换网络后从这里删掉即可
+EXCLUDE_KEYS = ("bfzy", "lzi", "subo")
+
 
 def log(msg):
     print(msg, flush=True)
@@ -68,15 +77,17 @@ def norm_key(api):
 
 
 def clean_site(s):
-    """只留下安全、可直接用的标准苹果CMS 站"""
+    """只留下安全、可直接用的纯 HTTP 采集站（type 0/1/2/3 都收，爬虫类丢）"""
     if not isinstance(s, dict):
         return None
     api = (s.get("api") or "").strip()
     if not api.startswith("http"):
         return None
-    if s.get("ext"):
-        return None            # 带 ext 的可能是 JS 解析器，直接跳过
-    if s.get("type") not in (3, "3", "cms", None):
+    if s.get("ext") or s.get("jar"):
+        return None            # 带 ext / jar 的一律是爬虫配置，跑不了
+    if api.startswith("csp_") or "spider" in api.lower():
+        return None
+    if s.get("type") not in (0, 1, 2, 3, "0", "1", "2", "3", "cms", None):
         return None
     name = (s.get("name") or "").strip()
     key = (s.get("key") or "").strip()
@@ -108,7 +119,7 @@ def harvest_config(cfg_url, mirror, out, seen_cfg, depth=1, timeout=20):
         harvest_config(u, mirror, out, seen_cfg, depth - 1, timeout)
 
 
-def harvest_repo(repo, mirror, out, seen_cfg, max_files=10, timeout=20):
+def harvest_repo(repo, mirror, out, seen_cfg, max_files=20, timeout=20):
     """列仓库根目录的 json 配置，逐个抓取"""
     api = f"https://api.github.com/repos/{repo}/contents"
     try:
@@ -179,6 +190,34 @@ def probe(site, keyword, timeout):
     return res
 
 
+def usable_categories(r, timeout=8, max_classes=24, workers=8):
+    """问站点：哪些分类真的有条目。苹果CMS 的「电影/连续剧」常是空父分类，
+    真片子在「动作片/喜剧片…」这类子分类，所以按 t=<type_id> 实测 total>0。"""
+    try:
+        data = get_json(r["api"], timeout)
+    except Exception:
+        return []
+    classes = [c for c in (data.get("class") or []) if c.get("type_id")][:max_classes]
+    if not classes:
+        return []
+
+    def probe_one(c):
+        tid = str(c.get("type_id"))
+        name = (c.get("type_name") or tid).strip()
+        try:
+            d = get_json(f'{r["api"]}?ac=detail&t={urllib.parse.quote(tid)}&pg=1', timeout)
+            total = int(d.get("total") or 0)
+            if total <= 0 and d.get("list"):
+                total = len(d["list"])
+            return name, total
+        except Exception:
+            return name, 0
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        rows = list(ex.map(probe_one, classes))
+    return [n for n, t in rows if t > 0][:12]
+
+
 def rank(r):
     return (not r["alive"], not r["detail"], not r["search"], -r["total"],
             r["ms"] if r["ms"] >= 0 else 1 << 30)
@@ -186,11 +225,11 @@ def rank(r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--top", type=int, default=8)
+    ap.add_argument("--top", type=int, default=12)
     ap.add_argument("--timeout", type=int, default=12)
     ap.add_argument("--keyword", default="")
-    ap.add_argument("--workers", type=int, default=10)
-    ap.add_argument("--max-candidates", type=int, default=80)
+    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--max-candidates", type=int, default=120)
     args = ap.parse_args()
 
     cfg = json.loads(CFG.read_text("utf-8"))
@@ -213,6 +252,7 @@ def main():
 
     log(f"[INFO] 固定候选 {len(cfg.get('sites', []))} 个")
     push([clean_site(s) for s in cfg.get("sites", []) if clean_site(s)], "固定池")
+    push([clean_site(s) for s in EXTRA_SITES], "补充池")
 
     for rl in cfg.get("remoteLists", []):
         u = rl.get("url", "")
@@ -256,11 +296,20 @@ def main():
         return (idx, rank(r))
 
     alive.sort(key=order)
+    dropped = [r["key"] for r in alive if r["key"] in EXCLUDE_KEYS]
+    if dropped:
+        log(f"[INFO] 按排除名单跳过 {len(dropped)} 个：{'、'.join(dropped)}")
+    alive = [r for r in alive if r["key"] not in EXCLUDE_KEYS]
     keep = alive[:args.top]
     log(f"[INFO] 存活 {len(alive)} / 待测 {len(results)}，入选 {len(keep)}")
     if not keep:
         log("[ERR ] 全军覆没，本轮不写文件（保留上次结果）")
         return 1
+
+    for r in keep:
+        r["categories"] = usable_categories(r, min(args.timeout, 8))
+        log(f"[INFO] {r['name']} 有内容的分类 {len(r['categories'])} 个："
+            f"{'、'.join(r['categories']) if r['categories'] else '无'}")
 
     now = datetime.now(CST)
     stamp = now.strftime("%Y-%m-%d %H:%M (CST)")
@@ -274,7 +323,8 @@ def main():
         "note": note,
         "sites": [{"key": r["key"] or norm_key(r["api"]).split("/")[-2] or "cms",
                    "name": r["name"], "type": 1, "api": r["api"],
-                   "searchable": 1 if r["search"] else 0, "ext": ""} for r in keep],
+                   "searchable": 1 if r["search"] else 0, "ext": "",
+                   "categories": r.get("categories") or []} for r in keep],
         "lives": [{"name": "公开直播源·IPv4（txt）", "type": 0,
                    "url": "https://live.zbds.top/tv/iptv4.txt"}],
         "parses": [],
