@@ -1,0 +1,54 @@
+{
+  "name": "自动测活源",
+  "note": "2026-12-02 08:57 (CST) 自动测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰（大量站对脚本请求 403 限流）。",
+  "sites": [
+    {
+      "key": "wujin",
+      "name": "无尽资源",
+      "type": 3,
+      "api": "https://api.wujinapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "ffzy",
+      "name": "非凡资源",
+      "type": 3,
+      "api": "https://api.ffzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "bdzy",
+      "name": "百度云资源",
+      "type": 3,
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "guangsu",
+      "name": "光速资源",
+      "type": 3,
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "searchable": 0,
+      "ext": ""
+    },
+    {
+      "key": "jyzy",
+      "name": "金鹰资源",
+      "type": 3,
+      "api": "https://jyzyapi.com/api.php/provide/vod",
+      "searchable": 0,
+      "ext": ""
+    }
+  ],
+  "lives": [
+    {
+      "name": "公开直播源·IPv4（txt）",
+      "type": 0,
+      "url": "https://live.zbds.top/tv/iptv4.txt"
+    }
+  ],
+  "parses": []
+}
