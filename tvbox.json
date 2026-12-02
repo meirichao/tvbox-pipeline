@@ -1,12 +1,52 @@
 {
   "name": "自动测活源",
-  "note": "2026-12-02 08:57 (CST) 自动测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰（大量站对脚本请求 403 限流）。",
+  "note": "2026-12-02 09:22 (CST) 自动测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰（大量站对脚本请求 403 限流）。",
   "sites": [
+    {
+      "key": "bfzy",
+      "name": "暴风资源",
+      "type": 3,
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "lzi",
+      "name": "量子资源",
+      "type": 3,
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
     {
       "key": "wujin",
       "name": "无尽资源",
       "type": 3,
       "api": "https://api.wujinapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "guangsu",
+      "name": "光速资源",
+      "type": 3,
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "jyzy",
+      "name": "金鹰资源",
+      "type": 3,
+      "api": "https://jyzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "ext": ""
+    },
+    {
+      "key": "subo",
+      "name": "素博资源",
+      "type": 3,
+      "api": "https://subocaiji.com/api.php/provide/vod",
       "searchable": 1,
       "ext": ""
     },
@@ -19,27 +59,11 @@
       "ext": ""
     },
     {
-      "key": "bdzy",
-      "name": "百度云资源",
+      "key": "dyttzy",
+      "name": "电影天堂资源",
       "type": 3,
-      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
       "searchable": 1,
-      "ext": ""
-    },
-    {
-      "key": "guangsu",
-      "name": "光速资源",
-      "type": 3,
-      "api": "https://api.guangsuapi.com/api.php/provide/vod",
-      "searchable": 0,
-      "ext": ""
-    },
-    {
-      "key": "jyzy",
-      "name": "金鹰资源",
-      "type": 3,
-      "api": "https://jyzyapi.com/api.php/provide/vod",
-      "searchable": 0,
       "ext": ""
     }
   ],

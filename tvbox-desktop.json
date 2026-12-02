@@ -1,13 +1,48 @@
 {
   "format": "tvbox-desktop/1",
   "name": "自动测活源（周更）",
-  "note": "2026-12-02 08:57 (CST) 自动测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰（大量站对脚本请求 403 限流）。",
+  "note": "2026-12-02 09:22 (CST) 自动测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰（大量站对脚本请求 403 限流）。",
   "sites": [
+    {
+      "key": "bfzy",
+      "name": "暴风资源",
+      "type": "cms",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "searchable": 1
+    },
+    {
+      "key": "lzi",
+      "name": "量子资源",
+      "type": "cms",
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "searchable": 1
+    },
     {
       "key": "wujin",
       "name": "无尽资源",
       "type": "cms",
       "api": "https://api.wujinapi.com/api.php/provide/vod",
+      "searchable": 1
+    },
+    {
+      "key": "guangsu",
+      "name": "光速资源",
+      "type": "cms",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "searchable": 1
+    },
+    {
+      "key": "jyzy",
+      "name": "金鹰资源",
+      "type": "cms",
+      "api": "https://jyzyapi.com/api.php/provide/vod",
+      "searchable": 1
+    },
+    {
+      "key": "subo",
+      "name": "素博资源",
+      "type": "cms",
+      "api": "https://subocaiji.com/api.php/provide/vod",
       "searchable": 1
     },
     {
@@ -18,25 +53,11 @@
       "searchable": 1
     },
     {
-      "key": "bdzy",
-      "name": "百度云资源",
+      "key": "dyttzy",
+      "name": "电影天堂资源",
       "type": "cms",
-      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "api": "https://caiji.dyttzyapi.com/api.php/provide/vod",
       "searchable": 1
-    },
-    {
-      "key": "guangsu",
-      "name": "光速资源",
-      "type": "cms",
-      "api": "https://api.guangsuapi.com/api.php/provide/vod",
-      "searchable": 0
-    },
-    {
-      "key": "jyzy",
-      "name": "金鹰资源",
-      "type": "cms",
-      "api": "https://jyzyapi.com/api.php/provide/vod",
-      "searchable": 0
     }
   ],
   "lives": [
@@ -50,16 +71,16 @@
     "home": {
       "sections": [
         {
+          "title": "推荐 · 暴风资源",
+          "site": "bfzy"
+        },
+        {
+          "title": "推荐 · 量子资源",
+          "site": "lzi"
+        },
+        {
           "title": "推荐 · 无尽资源",
           "site": "wujin"
-        },
-        {
-          "title": "推荐 · 非凡资源",
-          "site": "ffzy"
-        },
-        {
-          "title": "推荐 · 百度云资源",
-          "site": "bdzy"
         },
         {
           "title": "推荐 · 光速资源",
