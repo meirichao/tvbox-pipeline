@@ -5,17 +5,18 @@ TVBox 订阅源自动抓取 + 测活 + 生成订阅文件
 
 三件事：
 1) 抓：config/sources.json 里的固定候选 + remoteLists 清单 + repoLists（GitHub 仓库里的配置合集，
-   会自动展开多仓 urls），只收「type=3 标准苹果CMS、且不带 ext/spider」的干净站点；
+   会自动展开多仓 urls），只收「纯 HTTP 苹果CMS、且不带 ext/spider」的干净站点；
 2) 测：列表 ac=list / 详情 ac=detail&ids= / 搜索 wd= 三道实测；
 3) 发：输出 tvbox.json（TVBox/FongMi 标准格式）、tvbox-desktop.json（TVBox Desktop 格式）、report.md。
 
-用法：python scripts/refresh.py [--top 8] [--timeout 12] [--keyword 流浪地球] [--max-candidates 80]
+用法：python scripts/refresh.py [--top 12] [--timeout 10] [--keyword 流浪地球] [--max-candidates 200]
 环境变量 GITHUB_TOKEN（可选）：拉 GitHub API 时带上，避免匿名限流。
 """
 
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -30,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CFG = ROOT / "config" / "sources.json"
 CST = timezone(timedelta(hours=8))
 TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+# Actions 机器在境外，能直连 raw.githubusercontent.com，不必绕镜像（更快也更稳）
+IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
 
 # 首页「更新推荐」只用第一个站点（FongMi 把它当 home site），
 # 所以让国内网络下更稳的站排前面；其余仍按测活质量排。
@@ -43,6 +46,23 @@ EXTRA_SITES = (
 
 # 本机网络实测连不上、留着只会让人以为源坏了；换网络后从这里删掉即可
 EXCLUDE_KEYS = ("bfzy", "lzi", "subo")
+
+# 名字或分类命中这些词的站点属于成人内容，不进家庭订阅
+ADULT_WORDS = ("无码", "有码", "麻豆", "蜜桃", "水果派", "91制片", "主播视讯",
+               "成人", "自拍", "偷拍", "三级片", "情色", "写真", "里番", "福利视频")
+
+
+def norm_name(n):
+    """同名不同域名的站只留一个（去掉资源/采集/直连这类后缀和表情前缀）"""
+    n = (n or "").strip().replace("影视 • ", "").replace("[直连]", "")
+    n = n.replace("资源", "").replace("采集", "")
+    n = re.sub(r"^[^\w\u4e00-\u9fa5]+", "", n)
+    return re.sub(r"[\W_]+", "", n).lower()
+
+
+def is_adult(r):
+    text = (r.get("name") or "") + "|" + "|".join(r.get("categories") or [])
+    return any(w in text for w in ADULT_WORDS)
 
 
 def log(msg):
@@ -76,6 +96,15 @@ def norm_key(api):
     return (p.netloc + p.path).lower().rstrip("/")
 
 
+def via_mirror(u, mirror):
+    """raw.githubusercontent 在国内直连不通，本地跑要套镜像；Actions 里直连即可"""
+    if not mirror or IN_ACTIONS:
+        return u
+    if "raw.githubusercontent.com" in u:
+        return mirror + u
+    return u
+
+
 def clean_site(s):
     """只留下安全、可直接用的纯 HTTP 采集站（type 0/1/2/3 都收，爬虫类丢）"""
     if not isinstance(s, dict):
@@ -106,6 +135,8 @@ def harvest_config(cfg_url, mirror, out, seen_cfg, depth=1, timeout=20):
     except Exception as e:
         log(f"[WARN] 配置抓取失败 {cfg_url}: {type(e).__name__}")
         return
+    if not isinstance(data, dict):
+        return                     # 有的仓库里是 list / 数组，直接跳过
     for s in data.get("sites", []) or []:
         c = clean_site(s)
         if c:
@@ -114,8 +145,7 @@ def harvest_config(cfg_url, mirror, out, seen_cfg, depth=1, timeout=20):
         u = (u.get("url") if isinstance(u, dict) else u) or ""
         if not u.startswith("http"):
             continue
-        if "raw.githubusercontent.com" in u and mirror:
-            u = mirror + u
+        u = via_mirror(u, mirror)
         harvest_config(u, mirror, out, seen_cfg, depth - 1, timeout)
 
 
@@ -138,9 +168,9 @@ def harvest_repo(repo, mirror, out, seen_cfg, max_files=20, timeout=20):
         u = f.get("download_url") or ""
         if not u:
             continue
-        if mirror:
-            u = mirror + u
-        harvest_config(u, mirror, out, seen_cfg, 1, timeout)
+        u = via_mirror(u, mirror)
+        # 仓库里的配置只取它自己那份（不展开 urls，否则会去请求一堆乱七八糟的外链，慢又容易失败）
+        harvest_config(u, mirror, out, seen_cfg, 0, timeout)
         cnt += 1
     log(f"[INFO] 仓库 {repo} 抓了 {cnt} 份配置")
     return cnt
@@ -228,8 +258,8 @@ def main():
     ap.add_argument("--top", type=int, default=12)
     ap.add_argument("--timeout", type=int, default=12)
     ap.add_argument("--keyword", default="")
-    ap.add_argument("--workers", type=int, default=16)
-    ap.add_argument("--max-candidates", type=int, default=120)
+    ap.add_argument("--workers", type=int, default=24)
+    ap.add_argument("--max-candidates", type=int, default=200)
     args = ap.parse_args()
 
     cfg = json.loads(CFG.read_text("utf-8"))
@@ -258,8 +288,7 @@ def main():
         u = rl.get("url", "")
         if not u.startswith("http"):
             continue
-        if "raw.githubusercontent.com" in u:
-            u = mirror + u
+        u = via_mirror(u, mirror)
         tmp = []
         harvest_config(u, mirror, tmp, seen_cfg)
         log(f"[INFO] 清单「{rl.get('name', u)}」取到 {len(tmp)} 个")
@@ -300,23 +329,38 @@ def main():
     if dropped:
         log(f"[INFO] 按排除名单跳过 {len(dropped)} 个：{'、'.join(dropped)}")
     alive = [r for r in alive if r["key"] not in EXCLUDE_KEYS]
-    keep = alive[:args.top]
+
+    keep, adult, dup = [], [], []
+    seen_name = set()
+    for r in alive:
+        if len(keep) >= args.top:
+            break
+        r["categories"] = usable_categories(r, min(args.timeout, 8))
+        if is_adult(r):
+            adult.append(r["name"])
+            log(f"[INFO] 跳过成人向站点 {r['name']}")
+            continue
+        nn = norm_name(r["name"])
+        if nn in seen_name:
+            dup.append(r["name"])
+            log(f"[INFO] 跳过重复站点 {r['name']}")
+            continue
+        seen_name.add(nn)
+        keep.append(r)
+        log(f"[INFO] 入选 {r['name']}：有内容的分类 {len(r['categories'])} 个 "
+            f"{'、'.join(r['categories']) if r['categories'] else '（无，客户端会列全部分类）'}")
     log(f"[INFO] 存活 {len(alive)} / 待测 {len(results)}，入选 {len(keep)}")
     if not keep:
         log("[ERR ] 全军覆没，本轮不写文件（保留上次结果）")
         return 1
-
-    for r in keep:
-        r["categories"] = usable_categories(r, min(args.timeout, 8))
-        log(f"[INFO] {r['name']} 有内容的分类 {len(r['categories'])} 个："
-            f"{'、'.join(r['categories']) if r['categories'] else '无'}")
 
     now = datetime.now(CST)
     stamp = now.strftime("%Y-%m-%d %H:%M (CST)")
     note = (f"{stamp} 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；"
             f"搜索只加分不淘汰。抓取源：固定池 {len(cfg.get('sites', []))} 个、"
             f"清单 {len(cfg.get('remoteLists', []))} 份、仓库 {len(cfg.get('repoLists', []))} 个，"
-            f"去重后 {total_harvest} 个候选。")
+            f"去重后 {total_harvest} 个候选。"
+            + (f"已按排除名单跳过本机连不上的 {len(dropped)} 个：{'、'.join(dropped)}。" if dropped else ""))
 
     std = {
         "name": "自动测活源",
