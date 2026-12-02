@@ -1,0 +1,75 @@
+name: IPTV 直播源每日更新
+
+on:
+  schedule:
+    - cron: '40 21 * * *'   # UTC 21:40 = 北京时间 05:40
+    - cron: '40 11 * * *'   # UTC 11:40 = 北京时间 19:40
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['iptv-trigger.txt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iptv-live
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: 检出本仓库
+        uses: actions/checkout@v4
+
+      - name: 拉取上游引擎
+        run: git clone --depth 1 https://github.com/Guovin/iptv-api.git _upstream
+
+      - name: 调整画质偏好
+        run: |
+          cd _upstream
+          sed -i 's/^sort_by = .*/sort_by = resolution,speed/' config/config.ini
+          sed -i 's/^open_supply = .*/open_supply = True/' config/config.ini
+          grep -E '^(sort_by|open_supply)' config/config.ini
+
+      - name: 安装 Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: 安装 FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: 安装依赖
+        working-directory: _upstream
+        run: |
+          python -m pip install --upgrade pip pipenv
+          pipenv --python 3.14
+          pipenv install --deploy
+
+      - name: 采集与测速
+        working-directory: _upstream
+        run: pipenv run dev
+
+      - name: 生成 m3u 与状态文件
+        run: python scripts/txt2m3u.py --src _upstream/output/result.txt --out-dir live
+
+      - name: 提交结果回仓库
+        run: |
+          git config user.name "iptv-bot"
+          git config user.email "iptv-bot@users.noreply.github.com"
+          git add -A live
+          if git diff --cached --quiet; then
+            echo "结果无变化，跳过提交"
+          else
+            git commit -m "直播源更新 $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+            git push || (git pull --rebase --autostash && git push)
+          fi
+
+      - name: 汇总
+        run: |
+          echo "### 本次结果" >> $GITHUB_STEP_SUMMARY
+          echo '' >> $GITHUB_STEP_SUMMARY
+          cat live/status.json >> $GITHUB_STEP_SUMMARY
