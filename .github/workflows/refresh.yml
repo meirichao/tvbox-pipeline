@@ -5,6 +5,9 @@ on:
     # UTC 02:30 = 北京时间 10:30，每周一
     - cron: '30 2 * * 1'
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh.yml']
 
 permissions:
   contents: write
@@ -30,6 +33,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/refresh.py --top 12 --timeout 10
+
+      - name: 注入每日更新的直播源
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          ENTRY = {
+              "name": "中文直播源·每日更新（m3u）",
+              "type": 0,
+              "url": "https://gh-proxy.com/https://raw.githubusercontent.com/meirichao/tvbox-pipeline/main/live/result.m3u",
+          }
+
+          for name in ("tvbox.json", "tvbox-desktop.json"):
+              path = Path(name)
+              data = json.loads(path.read_text(encoding="utf-8"))
+              lives = [x for x in data.get("lives", []) if "每日更新" not in x.get("name", "")]
+              data["lives"] = [ENTRY] + lives
+              path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              print(name, "lives=", len(data["lives"]))
+          PY
 
       - name: Commit if changed
         run: |
