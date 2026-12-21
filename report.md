@@ -1,83 +1,79 @@
-# TVBox 源测活报告 2026-12-17 11:43 (CST)
+# TVBox 源测活报告 2026-12-21 17:22 (CST)
 
-抓取候选 200 ｜ 待测 200 ｜ 存活 65 ｜ 入选 12 ｜ 关键词 流浪地球
+抓取候选 225 ｜ 待测 200 ｜ 存活 62 ｜ 入选 12 ｜ 关键词 流浪地球
 
 | 站点 | key | 状态 | 总数 | 详情 | 搜索 | 延迟 | 备注 |
 |---|---|---|---|---|---|---|---|
-| 影视 • 巨量 | juliang | 可用 | 360699 | True | True | 1036ms |  |
-| 鲨鱼资源 | 鲨鱼资源 | 可用 | 295129 | True | True | 859ms |  |
-| ♥森林(直连) | senlinzy.com | 可用 | 268851 | True | True | 292ms |  |
-| ♥155(直连) | 155zy.com | 可用 | 196092 | True | True | 307ms |  |
-| 艾旦 | 采集 | 艾旦 | 可用 | 193231 | True | True | 662ms |  |
-| 暴风 | 采集 | 暴风 | 可用 | 175798 | True | True | 266ms |  |
-| 暴风资源 | bfzy | 可用 | 175798 | True | True | 461ms |  |
-| 量子 | 量子 | 可用 | 168687 | True | True | 270ms |  |
-| 量子资源 | lzi | 可用 | 168687 | True | True | 1023ms |  |
-| 杏吧资源 | 杏吧资源 | 可用 | 132483 | True | True | 498ms |  |
-| 无尽资源 | wujin | 可用 | 127527 | True | True | 94ms |  |
-| 无尽资源 | 无尽资源 | 可用 | 127527 | True | True | 192ms |  |
-| 无尽 | 采集 | 无尽 | 可用 | 127526 | True | True | 110ms |  |
-| 最大资源 | zuid | 可用 | 127231 | True | True | 84ms |  |
-| 新浪资源 | 新浪资源 | 可用 | 121155 | True | True | 209ms |  |
-| 光速资源 | guangsu | 可用 | 121123 | True | True | 79ms |  |
-| 金鹰资源 | 金鹰资源 | 可用 | 121108 | True | True | 38ms |  |
-| 金鹰资源 | jyzy | 可用 | 121107 | True | True | 121ms |  |
-| 素博资源 | subo | 可用 | 121044 | True | True | 413ms |  |
-| 速播 | 采集 | 速播 | 可用 | 121044 | True | True | 749ms |  |
-| 红牛 | hongniuzy.com | 可用 | 120529 | True | True | 105ms |  |
-| 豪华资源 | 豪华资源 | 可用 | 120212 | True | True | 81ms |  |
-| 虎牙资源 | 虎牙资源 | 可用 | 120046 | True | True | 115ms |  |
-| 影视 • 极速[直连] | 极速资源 | 可用 | 119454 | True | True | 221ms |  |
-| 极速 | 采集 | 极速 | 可用 | 119454 | True | True | 279ms |  |
-| 优质 | 采集 | 优质 | 可用 | 111789 | True | True | 439ms |  |
-| 优质资源库 | 优质资源库 | 可用 | 111789 | True | True | 449ms |  |
-| 影视 • 非凡[直连] | 非凡 | 可用 | 99636 | True | True | 114ms |  |
-| 非凡 | 非凡 | 可用 | 99636 | True | True | 773ms |  |
-| 非凡资源 | ffzy | 可用 | 99636 | True | True | 1154ms |  |
-| 影视 • 魔都 | modu | 可用 | 93429 | True | True | 381ms |  |
-| 魔都资源 | 魔都资源 | 可用 | 93429 | True | True | 635ms |  |
-| 如意资源 | 如意资源 | 可用 | 92368 | True | True | 1284ms |  |
-| 电影天堂资源 | dyttzy | 可用 | 85642 | True | True | 376ms |  |
-| 360资源 | zy360 | 可用 | 77289 | True | True | 803ms |  |
-| 爱奇艺资源 | 爱奇艺资源 | 可用 | 72454 | True | True | 788ms |  |
-| 爱坤资源 | 爱坤资源 | 可用 | 68065 | True | True | 185ms |  |
-| 影视 • 建安 | 建安采集 | 可用 | 66118 | True | True | 307ms |  |
-| U酷资源 | U酷资源 | 可用 | 62249 | True | True | 81ms |  |
-| U酷资源 | uku | 可用 | 62249 | True | True | 191ms |  |
-| 百度云资源 | bdzy | 可用 | 50106 | True | True | 210ms |  |
-| 影视 • 星光4K[直连] | xkyk_4k_pan | 可用 | 1234 | True | True | 730ms |  |
-| 乐播资源 | 乐播资源 | 可用 | 343679 | True | False | 890ms | search-empty |
-| ★废柴(直连) | fhapi9.com | 可用 | 241162 | True | False | 470ms | search-empty |
-| 玉兔资源 | 玉兔资源 | 可用 | 232140 | True | False | 109ms | search-empty |
-| 💕老色逼(直连) | laosebizy.com | 可用 | 232140 | True | False | 224ms | search-empty |
-| 奥斯卡 | aosikazy.com | 可用 | 223031 | True | False | 269ms | search-fail |
-| 奥斯卡资源 | 奥斯卡资源 | 可用 | 223031 | True | False | 972ms | search-fail |
-| 奶香香资源 | 奶香香资源 | 可用 | 186706 | True | False | 1133ms | search-fail |
-| 桃花资源 | 桃花资源 | 可用 | 157755 | True | False | 1074ms | search-empty |
-| 茅台资源 | 茅台资源 | 可用 | 155202 | True | False | 1269ms | search-empty |
-| ★魔法(直连) | madouse.la | 可用 | 153174 | True | False | 150ms | search-empty |
-| 影视 • 率率[直连] | 率率 | 可用 | 151334 | True | False | 234ms | search-fail |
-| 索尼┃资源 | 索尼资源 | 可用 | 150282 | True | False | 307ms | search-fail |
-| 大奶子资源 | 大奶子资源 | 可用 | 149256 | True | False | 451ms | search-empty |
-| 💕jkun(直连) | jkunzy.com | 可用 | 136984 | True | False | 839ms | search-empty |
-| 搜AV资源 | 搜AV资源 | 可用 | 132579 | True | False | 327ms | search-empty |
-| 牛牛资源 | 牛牛资源 | 可用 | 127232 | True | False | 181ms | search-fail |
-| 闪电资源 | 闪电资源 | 可用 | 127042 | True | False | 208ms | search-fail |
-| 鸭鸭资源 | 鸭鸭资源 | 可用 | 125304 | True | False | 280ms | search-fail |
-| 樱花资源 | 樱花资源 | 可用 | 106645 | True | False | 459ms | search-fail |
-| 小鸡资源 | 小鸡资源 | 可用 | 86474 | True | False | 928ms | search-empty |
-| 影视 • 天涯 | 天涯采集 | 可用 | 78433 | True | False | 241ms | search-fail |
-| 天涯资源 | 天涯资源 | 可用 | 78433 | True | False | 1027ms | search-fail |
-| ★精品下(直连) | jingpinx.com | 可用 | 72452 | True | False | 705ms | search-empty |
-| ♥滴滴(直连) | didizy.com | 可用 | 48383 | True | False | 234ms | search-empty |
-| 91麻豆 | 91md.me | 可用 | 42438 | True | False | 153ms | search-empty |
-| 百花资源 | 百花资源 | 可用 | 15225 | True | False | 550ms | search-empty |
-| 💕越南(直连) | vnzyz.com | 可用 | 13101 | True | False | 197ms | search-empty |
-| CK资源 | ckzy.me | 可用 | 7791 | True | False | 285ms | search-empty |
-| 色猫(FQ) | semaozy.com | 失效 | 0 | False | False | 283ms | code=1 n=0 |
-| 淘片资源 | 淘片资源 | 失效 | 0 | False | False | 396ms | code=None n=30 |
-| 91视频 | 91视频 | 失效 | 0 | False | False | 590ms | list-fail:AttributeError |
-| CCTV | cctv | 失效 | 0 | False | False | 867ms | code=None n=0 |
+| 影视 • 巨量 | juliang | 可用 | 362059 | True | True | 1091ms |  |
+| 鲨鱼资源 | 鲨鱼资源 | 可用 | 295821 | True | True | 901ms |  |
+| ♥森林(直连) | senlinzy.com | 可用 | 269400 | True | True | 300ms |  |
+| ♥155(直连) | 155zy.com | 可用 | 196407 | True | True | 262ms |  |
+| 影视 • 暴風[直连] | 暴風 | 可用 | 176563 | True | True | 277ms |  |
+| 暴风资源 | bfzy | 可用 | 176563 | True | True | 596ms |  |
+| 影视 • 量子[直连] | 量子 | 可用 | 169392 | True | True | 303ms |  |
+| 量子资源 | lzi | 可用 | 169392 | True | True | 1003ms |  |
+| 杏吧资源 | 杏吧资源 | 可用 | 133268 | True | True | 396ms |  |
+| 无尽资源 | wujin | 可用 | 127880 | True | True | 152ms |  |
+| 无尽资源 | 无尽资源 | 可用 | 127880 | True | True | 167ms |  |
+| 最大资源 | zuid | 可用 | 127401 | True | True | 133ms |  |
+| 新浪资源 | 新浪资源 | 可用 | 121588 | True | True | 197ms |  |
+| 光速资源 | guangsu | 可用 | 121558 | True | True | 94ms |  |
+| 金鹰资源 | jyzy | 可用 | 121540 | True | True | 92ms |  |
+| 金鹰资源 | 金鹰资源 | 可用 | 121534 | True | True | 41ms |  |
+| 素博资源 | subo | 可用 | 121477 | True | True | 447ms |  |
+| 红牛 | hongniuzy.com | 可用 | 120963 | True | True | 105ms |  |
+| 豪华资源 | 豪华资源 | 可用 | 120645 | True | True | 89ms |  |
+| 虎牙资源 | 虎牙资源 | 可用 | 120473 | True | True | 111ms |  |
+| 影视 • 极速[直连] | 极速资源 | 可用 | 119887 | True | True | 169ms |  |
+| 优质资源库 | 优质资源库 | 可用 | 112245 | True | True | 330ms |  |
+| 影视 • 非凡[直连] | 非凡 | 可用 | 99730 | True | True | 63ms |  |
+| 非凡 | 非凡 | 可用 | 99730 | True | True | 513ms |  |
+| 非凡资源 | ffzy | 可用 | 99730 | True | True | 860ms |  |
+| 影视 • 魔都 | modu | 可用 | 93620 | True | True | 355ms |  |
+| 魔都资源 | 魔都资源 | 可用 | 93620 | True | True | 768ms |  |
+| 如意资源 | 如意资源 | 可用 | 92693 | True | True | 1319ms |  |
+| 影视 • 电影天堂 | 电影天堂 | 可用 | 85736 | True | True | 207ms |  |
+| 电影天堂资源 | dyttzy | 可用 | 85736 | True | True | 245ms |  |
+| 360资源 | zy360 | 可用 | 77577 | True | True | 747ms |  |
+| 爱奇艺资源 | 爱奇艺资源 | 可用 | 72654 | True | True | 925ms |  |
+| 爱坤资源 | 爱坤资源 | 可用 | 68127 | True | True | 143ms |  |
+| 影视 • 建安 | 建安采集 | 可用 | 66231 | True | True | 320ms |  |
+| 影视 • 尤酷[直连] | U酷资源風 | 可用 | 62506 | True | True | 67ms |  |
+| U酷资源 | uku | 可用 | 62506 | True | True | 203ms |  |
+| 百度云资源 | bdzy | 可用 | 50191 | True | True | 122ms |  |
+| 影视 • 星光4K[直连] | xkyk_4k_pan | 可用 | 1253 | True | True | 1158ms |  |
+| 乐播资源 | 乐播资源 | 可用 | 344215 | True | False | 454ms | search-empty |
+| ★废柴(直连) | fhapi9.com | 可用 | 241559 | True | False | 531ms | search-empty |
+| 玉兔资源 | 玉兔资源 | 可用 | 232827 | True | False | 100ms | search-empty |
+| 💕老色逼(直连) | laosebizy.com | 可用 | 232827 | True | False | 140ms | search-empty |
+| 奥斯卡 | aosikazy.com | 可用 | 223392 | True | False | 212ms | search-fail |
+| 奥斯卡资源 | 奥斯卡资源 | 可用 | 223392 | True | False | 1101ms | search-fail |
+| 奶香香资源 | 奶香香资源 | 可用 | 187088 | True | False | 1517ms | search-fail |
+| 桃花资源 | 桃花资源 | 可用 | 158480 | True | False | 1085ms | search-empty |
+| 茅台资源 | 茅台资源 | 可用 | 155485 | True | False | 1319ms | search-empty |
+| ★魔法(直连) | madouse.la | 可用 | 151983 | True | False | 146ms | search-empty |
+| 索尼 | 索尼 | 可用 | 151660 | True | False | 121ms | search-fail |
+| 影视 • 率率[直连] | 率率 | 可用 | 151660 | True | False | 231ms | search-fail |
+| 索尼┃资源 | 索尼资源 | 可用 | 150611 | True | False | 279ms | search-fail |
+| 大奶子资源 | 大奶子资源 | 可用 | 149902 | True | False | 396ms | search-empty |
+| 💕jkun(直连) | jkunzy.com | 可用 | 137351 | True | False | 298ms | search-empty |
+| 牛牛资源 | 牛牛资源 | 可用 | 127405 | True | False | 156ms | search-fail |
+| 闪电资源 | 闪电资源 | 可用 | 127215 | True | False | 211ms | search-fail |
+| 鸭鸭资源 | 鸭鸭资源 | 可用 | 125477 | True | False | 237ms | search-fail |
+| 樱花资源 | 樱花资源 | 可用 | 106884 | True | False | 336ms | search-fail |
+| 小鸡资源 | 小鸡资源 | 可用 | 86724 | True | False | 860ms | search-empty |
+| 影视 • 天涯 | 天涯采集 | 可用 | 78556 | True | False | 197ms | search-fail |
+| 天涯资源 | 天涯资源 | 可用 | 78556 | True | False | 1021ms | search-fail |
+| ★精品下(直连) | jingpinx.com | 可用 | 73127 | True | False | 674ms | search-empty |
+| 黄色仓库 | 黄色仓库 | 可用 | 72931 | True | False | 153ms | search-empty |
+| ♥滴滴(直连) | didizy.com | 可用 | 48506 | True | False | 243ms | search-empty |
+| 91麻豆 | 91md.me | 可用 | 42626 | True | False | 530ms | search-empty |
+| 百花资源 | 百花资源 | 可用 | 15303 | True | False | 814ms | search-empty |
+| 💕越南(直连) | vnzyz.com | 可用 | 13101 | True | False | 151ms | search-empty |
+| CK资源 | ckzy.me | 可用 | 7818 | True | False | 128ms | search-empty |
+| 淘片资源 | 淘片资源 | 失效 | 0 | False | False | 233ms | code=None n=30 |
+| 色猫(FQ) | semaozy.com | 失效 | 0 | False | False | 243ms | code=1 n=0 |
+| 91视频 | 91视频 | 失效 | 0 | False | False | 310ms | list-fail:AttributeError |
 | 海棠资源 | hsy | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | 旺旺资源 | wwzy | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | 天空资源 | tiankong | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
@@ -106,6 +102,8 @@
 | 美少女 | msnii.com | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
 | 淫水机 | xrbsp.com | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
 | 白嫖 | kxgav.com | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
+| 量子┃采集 | 量子 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
+| 非凡┃采集 | 非凡 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | 小猫咪资源 | 小猫咪资源 | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
 | 海洋资源 | 海洋资源 | 失效 | 0 | False | False | -1ms | list-fail:TimeoutError |
 | 虾米资源 | 虾米资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
@@ -146,9 +144,9 @@
 | 环亚资源 | 环亚资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | 百万资源 | 百万资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | X细胞资源 | X细胞资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
+| 搜AV资源 | 搜AV资源 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | YES资源 | YES资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | 番茄资源 | 番茄资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
-| 黄色仓库 | 黄色仓库 | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
 | 558资源 | 558资源 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | VOV伦理 | VOV伦理 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | 幸资源 | 幸资源 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
@@ -180,7 +178,6 @@
 | 辣椒资源网采集接口 | 辣椒资源网采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | ikun资源网采集接口 | ikun资源网采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | 155资源站采集接口 | 155资源站采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
-| 非凡资源网采集接口 | 非凡资源网采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | 奶香香资源站采集接口 | 奶香香资源站采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | 暴风资源网采集接口 | 暴风资源网采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
 | 极速资源网采集接口 | 极速资源网采集接口 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
@@ -200,7 +197,10 @@
 | 索尼 | 索尼 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | 量子 | 量子 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
 | 非凡 | 非凡 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
-| 创享 | 采集 | 创享 | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
-| 木耳 | 采集 | 黑木耳 | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
-| 四圈 | 采集 | 四个圈 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
-| 茅台 | 采集 | 茅台 | 失效 | 0 | False | False | -1ms | list-fail:URLError |
+| AV | 采集 | AV资源 | 失效 | 0 | False | False | -1ms | list-fail:JSONDecodeError |
+| AIvin | 采集 | AIvin | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
+| 色猫2 | 采集 | 色猫 | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
+| 色播[js] | 色播 | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
+| lav | lav | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
+| xhm | xhm | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |
+| py_Phb | pornhub | 失效 | 0 | False | False | -1ms | list-fail:HTTPError |

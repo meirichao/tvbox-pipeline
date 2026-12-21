@@ -1,6 +1,6 @@
 {
   "name": "自动测活源",
-  "note": "2026-12-17 11:43 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 7 个，去重后 200 个候选。已按排除名单跳过 5 个：bfzy、lzi、subo、dyttzy、uku。",
+  "note": "2026-12-21 17:22 (CST) 自动抓取+测活生成。判定：列表返回合法 JSON 且有数据、详情能解析出播放地址；搜索只加分不淘汰。抓取源：固定池 22 个、清单 1 份、仓库 7 个，去重后 225 个候选。已按排除名单跳过 5 个：bfzy、lzi、subo、dyttzy、uku。",
   "sites": [
     {
       "key": "wujin",
@@ -135,8 +135,8 @@
       ]
     },
     {
-      "key": "暴风",
-      "name": "暴风 | 采集",
+      "key": "暴風",
+      "name": "影视 • 暴風[直连]",
       "type": 1,
       "api": "https://apibfzy.com/api.php/provide/vod/",
       "searchable": 1,
@@ -158,9 +158,9 @@
     },
     {
       "key": "量子",
-      "name": "量子",
+      "name": "影视 • 量子[直连]",
       "type": 1,
-      "api": "https://lzzyapi.com/api.php/provide/vod/",
+      "api": "https://lzzyapi.com/api.php/provide/vod/?ac=list",
       "searchable": 1,
       "ext": "",
       "categories": [
@@ -223,28 +223,6 @@
       ]
     },
     {
-      "key": "速播",
-      "name": "速播 | 采集",
-      "type": 1,
-      "api": "https://subocj.com/api.php/provide/vod/",
-      "searchable": 1,
-      "ext": "",
-      "categories": [
-        "电影",
-        "电视剧",
-        "动漫",
-        "纪录片",
-        "动作片",
-        "爱情片",
-        "科幻片",
-        "战争片",
-        "剧情片",
-        "恐怖片",
-        "喜剧片",
-        "动漫电影"
-      ]
-    },
-    {
       "key": "hongniuzy.com",
       "name": "红牛",
       "type": 1,
@@ -264,6 +242,28 @@
         "港澳剧",
         "日剧",
         "欧美剧"
+      ]
+    },
+    {
+      "key": "豪华资源",
+      "name": "豪华资源",
+      "type": 1,
+      "api": "https://hhzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "ext": "",
+      "categories": [
+        "电影",
+        "欧美剧",
+        "香港剧",
+        "韩剧",
+        "日剧",
+        "马泰剧",
+        "伦理片",
+        "动作片",
+        "爱情片",
+        "喜剧片",
+        "科幻片",
+        "恐怖片"
       ]
     }
   ],
